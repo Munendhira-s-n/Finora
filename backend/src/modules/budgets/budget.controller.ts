@@ -1,13 +1,12 @@
 
-import type { Request, Response } from 'express'
+import type { Response } from 'express'
 import { prisma } from '../../lib/prisma.js'
+import type { AuthRequest } from '../../middleware/auth.middleware.js'
 import { budgetSchema } from './budget.schema.js'
 
 function parseId(value: string | string[] | undefined): number | null {
   if (typeof value !== 'string') return null
-
   const id = Number(value)
-
   return Number.isSafeInteger(id) && id > 0 ? id : null
 }
 
@@ -24,6 +23,7 @@ function getCurrentMonthRange() {
 
 async function getBudgetDetails(budget: {
   id: number
+  userId: number
   category: string
   limit: { toString(): string }
   createdAt: Date
@@ -33,29 +33,25 @@ async function getBudgetDetails(budget: {
 
   const result = await prisma.transaction.aggregate({
     where: {
+      userId: budget.userId,
       type: 'expense',
       category: budget.category,
-      date: {
-        gte: start,
-        lt: end,
-      },
+      date: { gte: start, lt: end },
     },
-    _sum: {
-      amount: true,
-    },
+    _sum: { amount: true },
   })
 
   const limit = Number(budget.limit)
   const spent = Number(result._sum.amount ?? 0)
   const remaining = limit - spent
-  const percentage = (spent / limit) * 100
 
   return {
-    ...budget,
+    id: budget.id,
+    category: budget.category,
     limit,
     spent,
     remaining,
-    percentage: Math.round(percentage * 100) / 100,
+    percentage: limit > 0 ? Math.round((spent / limit) * 10000) / 100 : 0,
     status: spent > limit
       ? 'exceeded'
       : spent >= limit * 0.8
@@ -64,66 +60,42 @@ async function getBudgetDetails(budget: {
   }
 }
 
-// GET all budgets
-export async function getBudgets(_req: Request, res: Response) {
+export async function getBudgets(req: AuthRequest, res: Response) {
   try {
     const budgets = await prisma.budget.findMany({
+      where: { userId: req.userId! },
       orderBy: { category: 'asc' },
     })
 
-    const data = await Promise.all(
-      budgets.map(getBudgetDetails),
-    )
-
-    return res.status(200).json({
-      success: true,
-      data,
-    })
+    const data = await Promise.all(budgets.map(getBudgetDetails))
+    return res.json({ success: true, data })
   } catch {
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to fetch budgets',
-    })
+    return res.status(500).json({ success: false, message: 'Failed to fetch budgets' })
   }
 }
 
-// GET budget by ID
-export async function getBudget(req: Request, res: Response) {
+export async function getBudget(req: AuthRequest, res: Response) {
   const id = parseId(req.params.id)
-
   if (id === null) {
-    return res.status(400).json({
-      success: false,
-      message: 'Invalid budget ID',
-    })
+    return res.status(400).json({ success: false, message: 'Invalid budget ID' })
   }
 
   try {
-    const budget = await prisma.budget.findUnique({
-      where: { id },
+    const budget = await prisma.budget.findFirst({
+      where: { id, userId: req.userId! },
     })
 
     if (!budget) {
-      return res.status(404).json({
-        success: false,
-        message: 'Budget not found',
-      })
+      return res.status(404).json({ success: false, message: 'Budget not found' })
     }
 
-    return res.status(200).json({
-      success: true,
-      data: await getBudgetDetails(budget),
-    })
+    return res.json({ success: true, data: await getBudgetDetails(budget) })
   } catch {
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to fetch budget',
-    })
+    return res.status(500).json({ success: false, message: 'Failed to fetch budget' })
   }
 }
 
-// POST create budget
-export async function createBudget(req: Request, res: Response) {
+export async function createBudget(req: AuthRequest, res: Response) {
   const result = budgetSchema.safeParse(req.body)
 
   if (!result.success) {
@@ -136,7 +108,7 @@ export async function createBudget(req: Request, res: Response) {
 
   try {
     const budget = await prisma.budget.create({
-      data: result.data,
+      data: { ...result.data, userId: req.userId! },
     })
 
     return res.status(201).json({
@@ -157,26 +129,17 @@ export async function createBudget(req: Request, res: Response) {
       })
     }
 
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to create budget',
-    })
+    return res.status(500).json({ success: false, message: 'Failed to create budget' })
   }
 }
 
-// PUT update budget
-export async function updateBudget(req: Request, res: Response) {
+export async function updateBudget(req: AuthRequest, res: Response) {
   const id = parseId(req.params.id)
-
   if (id === null) {
-    return res.status(400).json({
-      success: false,
-      message: 'Invalid budget ID',
-    })
+    return res.status(400).json({ success: false, message: 'Invalid budget ID' })
   }
 
   const result = budgetSchema.safeParse(req.body)
-
   if (!result.success) {
     return res.status(400).json({
       success: false,
@@ -186,29 +149,25 @@ export async function updateBudget(req: Request, res: Response) {
   }
 
   try {
-    const budget = await prisma.budget.update({
-      where: { id },
+    const updated = await prisma.budget.updateMany({
+      where: { id, userId: req.userId! },
       data: result.data,
     })
 
-    return res.status(200).json({
-      success: true,
-      message: 'Budget updated successfully',
-      data: await getBudgetDetails(budget),
-    })
-  } catch (error) {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      error.code === 'P2025'
-    ) {
-      return res.status(404).json({
-        success: false,
-        message: 'Budget not found',
-      })
+    if (updated.count === 0) {
+      return res.status(404).json({ success: false, message: 'Budget not found' })
     }
 
+    const budget = await prisma.budget.findFirst({
+      where: { id, userId: req.userId! },
+    })
+
+    return res.json({
+      success: true,
+      message: 'Budget updated successfully',
+      data: await getBudgetDetails(budget!),
+    })
+  } catch (error) {
     if (
       typeof error === 'object' &&
       error !== null &&
@@ -221,49 +180,27 @@ export async function updateBudget(req: Request, res: Response) {
       })
     }
 
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to update budget',
-    })
+    return res.status(500).json({ success: false, message: 'Failed to update budget' })
   }
 }
 
-// DELETE budget
-export async function deleteBudget(req: Request, res: Response) {
+export async function deleteBudget(req: AuthRequest, res: Response) {
   const id = parseId(req.params.id)
-
   if (id === null) {
-    return res.status(400).json({
-      success: false,
-      message: 'Invalid budget ID',
-    })
+    return res.status(400).json({ success: false, message: 'Invalid budget ID' })
   }
 
   try {
-    await prisma.budget.delete({
-      where: { id },
+    const deleted = await prisma.budget.deleteMany({
+      where: { id, userId: req.userId! },
     })
 
-    return res.status(200).json({
-      success: true,
-      message: 'Budget deleted successfully',
-    })
-  } catch (error) {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      error.code === 'P2025'
-    ) {
-      return res.status(404).json({
-        success: false,
-        message: 'Budget not found',
-      })
+    if (deleted.count === 0) {
+      return res.status(404).json({ success: false, message: 'Budget not found' })
     }
 
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to delete budget',
-    })
+    return res.json({ success: true, message: 'Budget deleted successfully' })
+  } catch {
+    return res.status(500).json({ success: false, message: 'Failed to delete budget' })
   }
 }

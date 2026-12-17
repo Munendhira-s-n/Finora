@@ -1,13 +1,12 @@
 
-import type { Request, Response } from 'express'
+import type { Response } from 'express'
 import { prisma } from '../../lib/prisma.js'
+import type { AuthRequest } from '../../middleware/auth.middleware.js'
 import { transactionSchema } from './transaction.schema.js'
 
 function parseId(value: string | string[] | undefined): number | null {
   if (typeof value !== 'string') return null
-
   const id = Number(value)
-
   return Number.isSafeInteger(id) && id > 0 ? id : null
 }
 
@@ -28,14 +27,14 @@ function serializeTransaction(transaction: {
   }
 }
 
-// GET all transactions
-export async function getTransactions(_req: Request, res: Response) {
+export async function getTransactions(req: AuthRequest, res: Response) {
   try {
     const transactions = await prisma.transaction.findMany({
+      where: { userId: req.userId! },
       orderBy: { date: 'desc' },
     })
 
-    return res.status(200).json({
+    return res.json({
       success: true,
       data: transactions.map(serializeTransaction),
     })
@@ -47,43 +46,29 @@ export async function getTransactions(_req: Request, res: Response) {
   }
 }
 
-// GET transaction by ID
-export async function getTransaction(req: Request, res: Response) {
+export async function getTransaction(req: AuthRequest, res: Response) {
   const id = parseId(req.params.id)
 
   if (id === null) {
-    return res.status(400).json({
-      success: false,
-      message: 'Invalid transaction ID',
-    })
+    return res.status(400).json({ success: false, message: 'Invalid transaction ID' })
   }
 
   try {
-    const transaction = await prisma.transaction.findUnique({
-      where: { id },
+    const transaction = await prisma.transaction.findFirst({
+      where: { id, userId: req.userId! },
     })
 
     if (!transaction) {
-      return res.status(404).json({
-        success: false,
-        message: 'Transaction not found',
-      })
+      return res.status(404).json({ success: false, message: 'Transaction not found' })
     }
 
-    return res.status(200).json({
-      success: true,
-      data: serializeTransaction(transaction),
-    })
+    return res.json({ success: true, data: serializeTransaction(transaction) })
   } catch {
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to fetch transaction',
-    })
+    return res.status(500).json({ success: false, message: 'Failed to fetch transaction' })
   }
 }
 
-// POST create transaction
-export async function createTransaction(req: Request, res: Response) {
+export async function createTransaction(req: AuthRequest, res: Response) {
   const result = transactionSchema.safeParse(req.body)
 
   if (!result.success) {
@@ -98,6 +83,7 @@ export async function createTransaction(req: Request, res: Response) {
     const transaction = await prisma.transaction.create({
       data: {
         ...result.data,
+        userId: req.userId!,
         date: new Date(`${result.data.date}T00:00:00.000Z`),
       },
     })
@@ -108,26 +94,17 @@ export async function createTransaction(req: Request, res: Response) {
       data: serializeTransaction(transaction),
     })
   } catch {
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to create transaction',
-    })
+    return res.status(500).json({ success: false, message: 'Failed to create transaction' })
   }
 }
 
-// PUT update transaction
-export async function updateTransaction(req: Request, res: Response) {
+export async function updateTransaction(req: AuthRequest, res: Response) {
   const id = parseId(req.params.id)
-
   if (id === null) {
-    return res.status(400).json({
-      success: false,
-      message: 'Invalid transaction ID',
-    })
+    return res.status(400).json({ success: false, message: 'Invalid transaction ID' })
   }
 
   const result = transactionSchema.safeParse(req.body)
-
   if (!result.success) {
     return res.status(400).json({
       success: false,
@@ -137,75 +114,49 @@ export async function updateTransaction(req: Request, res: Response) {
   }
 
   try {
-    const transaction = await prisma.transaction.update({
-      where: { id },
+    const updated = await prisma.transaction.updateMany({
+      where: { id, userId: req.userId! },
       data: {
         ...result.data,
         date: new Date(`${result.data.date}T00:00:00.000Z`),
       },
     })
 
-    return res.status(200).json({
-      success: true,
-      message: 'Transaction updated successfully',
-      data: serializeTransaction(transaction),
-    })
-  } catch (error) {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      error.code === 'P2025'
-    ) {
-      return res.status(404).json({
-        success: false,
-        message: 'Transaction not found',
-      })
+    if (updated.count === 0) {
+      return res.status(404).json({ success: false, message: 'Transaction not found' })
     }
 
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to update transaction',
+    const transaction = await prisma.transaction.findFirst({
+      where: { id, userId: req.userId! },
     })
+
+    return res.json({
+      success: true,
+      message: 'Transaction updated successfully',
+      data: serializeTransaction(transaction!),
+    })
+  } catch {
+    return res.status(500).json({ success: false, message: 'Failed to update transaction' })
   }
 }
 
-// DELETE transaction
-export async function deleteTransaction(req: Request, res: Response) {
+export async function deleteTransaction(req: AuthRequest, res: Response) {
   const id = parseId(req.params.id)
-
   if (id === null) {
-    return res.status(400).json({
-      success: false,
-      message: 'Invalid transaction ID',
-    })
+    return res.status(400).json({ success: false, message: 'Invalid transaction ID' })
   }
 
   try {
-    await prisma.transaction.delete({
-      where: { id },
+    const deleted = await prisma.transaction.deleteMany({
+      where: { id, userId: req.userId! },
     })
 
-    return res.status(200).json({
-      success: true,
-      message: 'Transaction deleted successfully',
-    })
-  } catch (error) {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      error.code === 'P2025'
-    ) {
-      return res.status(404).json({
-        success: false,
-        message: 'Transaction not found',
-      })
+    if (deleted.count === 0) {
+      return res.status(404).json({ success: false, message: 'Transaction not found' })
     }
 
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to delete transaction',
-    })
+    return res.json({ success: true, message: 'Transaction deleted successfully' })
+  } catch {
+    return res.status(500).json({ success: false, message: 'Failed to delete transaction' })
   }
 }

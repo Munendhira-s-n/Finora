@@ -38,6 +38,26 @@ Thumbs.db
 *.tsbuildinfo
 
 # AI coding assistant configuration
+
 .agents/
 .claude/
 .windsurf/
+
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Logs
+*.log
+
+# Local database files
+*.db
+*.sqlite

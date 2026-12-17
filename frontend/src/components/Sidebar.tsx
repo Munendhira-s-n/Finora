@@ -1,3 +1,4 @@
+
 import './Sidebar.css'
 import {
   Wallet,
@@ -8,7 +9,14 @@ import {
   Settings,
 } from 'lucide-react'
 
-function Sidebar() {
+type SidebarProps = {
+  userName: string
+}
+
+function Sidebar({ userName }: SidebarProps) {
+  const displayName = userName.trim() || 'Finora User'
+  const avatarLetter = displayName.charAt(0).toUpperCase()
+
   return (
     <aside className="sidebar">
 
@@ -53,9 +61,12 @@ function Sidebar() {
         </button>
 
         <div className="sidebar-profile">
-          <div className="profile-avatar">M</div>
+          <div className="profile-avatar">
+            {avatarLetter}
+          </div>
+
           <div>
-            <h4>My Account</h4>
+            <h4>{displayName}</h4>
             <p>Personal Finance</p>
           </div>
         </div>

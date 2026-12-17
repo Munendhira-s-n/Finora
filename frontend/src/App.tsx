@@ -1,7 +1,13 @@
 
 import { useCallback, useEffect, useState } from 'react'
-import { transactionApi, type Transaction } from './lib/api'
 import {
+  authApi,
+  transactionApi,
+  type AuthUser,
+  type Transaction,
+} from './lib/api'
+import {
+  LogOut,
   BriefcaseBusiness,
   Clapperboard,
   Wallet,
@@ -17,6 +23,7 @@ import {
   ArrowDownRight,
 } from 'lucide-react'
 
+import AuthScreen from './components/AuthScreen'
 import Sidebar from './components/Sidebar'
 import BudgetManager from './components/BudgetManager'
 import Analytics from './components/Analytics'
@@ -75,6 +82,9 @@ function App() {
     }
   })
 
+  const [user, setUser] = useState<AuthUser | null>(null)
+  const [authLoading, setAuthLoading] = useState(true)
+
   const handleModeChange = (nextMode: AppMode) => {
     setMode(nextMode)
 
@@ -84,6 +94,25 @@ function App() {
       // The selected mode still works for the current session.
     }
   }
+
+  useEffect(() => {
+    let active = true
+
+    authApi.getMe()
+      .then(({ user }) => {
+        if (active) setUser(user)
+      })
+      .catch(() => {
+        if (active) setUser(null)
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   const currentDate = new Date()
 
@@ -123,8 +152,13 @@ function App() {
   }, [])
 
   useEffect(() => {
-    void loadTransactions()
-  }, [loadTransactions])
+    if (user) {
+      void loadTransactions()
+    } else {
+      setTransactions([])
+      setIsLoadingTransactions(false)
+    }
+  }, [user, loadTransactions])
 
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -277,10 +311,40 @@ function App() {
     }
   }
 
+  const handleLogout = async () => {
+    try {
+      await authApi.logout()
+      setTransactions([])
+      setTransactionError(null)
+      setShowForm(false)
+      setEditingId(null)
+      setUser(null)
+    } catch (error) {
+      setTransactionError(
+        getFriendlyError(error, 'Unable to log out. Please try again.'),
+      )
+    }
+  }
+
+  if (authLoading) {
+    return (
+      <main className="auth-page">
+        <p>Checking your Finora session...</p>
+      </main>
+    )
+  }
+
+  if (!user) {
+  return (
+    <AuthScreen
+      onAuthenticated={(authenticatedUser) => setUser(authenticatedUser)}
+    />
+  )
+}
 
   return (
     <div className={`app-layout ${mode}`}>
-      <Sidebar />
+      <Sidebar userName={user.name} />
 
       <main className="main-content">
 
@@ -299,7 +363,7 @@ function App() {
             <p>
               {isKollywood
                 ? 'Vanakkam thalaivaa! Innaiku kanakku eppadi?'
-                : "Welcome back! Here's your financial overview."}
+                : `${user.name}, here's your financial overview.`}
             </p>
           </div>
 
@@ -331,6 +395,16 @@ function App() {
             <div className="header-date">
               {currentMonthLabel}
             </div>
+
+            <button
+              type="button"
+              className="mode-button"
+              onClick={() => void handleLogout()}
+              title="Log out"
+            >
+              <LogOut size={16} />
+              Logout
+            </button>
           </div>
         </header>
 
