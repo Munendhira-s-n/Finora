@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 
 import AuthScreen from './components/AuthScreen'
+import PrivacyPolicy from './components/PrivacyPolicy'
 import Sidebar, { type AppPage } from './components/Sidebar'
 import BudgetManager from './components/BudgetManager'
 import Analytics from './components/Analytics'
@@ -85,6 +86,7 @@ function App() {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [activePage, setActivePage] = useState<AppPage>('dashboard')
+  const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false)
 
   const handleModeChange = (nextMode: AppMode) => {
     setMode(nextMode)
@@ -367,13 +369,18 @@ function App() {
     )
   }
 
+  if (showPrivacyPolicy) {
+    return <PrivacyPolicy onBack={() => setShowPrivacyPolicy(false)} />
+  }
+
   if (!user) {
-  return (
-    <AuthScreen
-      onAuthenticated={(authenticatedUser) => setUser(authenticatedUser)}
-    />
-  )
-}
+    return (
+      <AuthScreen
+        onAuthenticated={(authenticatedUser) => setUser(authenticatedUser)}
+        onOpenPrivacy={() => setShowPrivacyPolicy(true)}
+      />
+    )
+  }
 
   return (
     <div className={`app-layout ${mode}`}>
@@ -911,7 +918,16 @@ function App() {
         {/* FOOTER */}
 
         <footer className="dashboard-footer">
-          Finora © {currentDate.getFullYear()} · Personal Finance Management
+          <span>
+            Finora © {currentDate.getFullYear()} · Personal Finance Management
+          </span>
+          <button
+            type="button"
+            className="dashboard-privacy-link"
+            onClick={() => setShowPrivacyPolicy(true)}
+          >
+            Privacy Policy
+          </button>
         </footer>
 
       </main>

@@ -16,9 +16,13 @@ import './AuthScreen.css'
 
 type AuthScreenProps = {
   onAuthenticated: (user: AuthUser) => void
+  onOpenPrivacy: () => void
 }
 
-function AuthScreen({ onAuthenticated }: AuthScreenProps) {
+function AuthScreen({
+  onAuthenticated,
+  onOpenPrivacy,
+}: AuthScreenProps) {
   const [isRegister, setIsRegister] = useState(false)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -92,9 +96,7 @@ function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             </p>
           </div>
 
-          <p className="auth-description">
-           
-          </p>
+          <p className="auth-description"></p>
 
           <div className="auth-feature-list">
             <div className="auth-feature">
@@ -272,6 +274,14 @@ function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         <p className="auth-copyright">
           FINORA · PLAN SMART. STAY IN CONTROL.
         </p>
+
+        <button
+          type="button"
+          className="auth-privacy-link"
+          onClick={onOpenPrivacy}
+        >
+          Privacy Policy
+        </button>
       </section>
     </main>
   )
