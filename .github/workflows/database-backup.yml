@@ -1,0 +1,61 @@
+
+name: Finora Database Backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Create PostgreSQL backup
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+
+          FILE="finora-$(date -u +%Y%m%d-%H%M%S).dump"
+
+          docker run --rm \
+            -e DATABASE_URL \
+            -v "$GITHUB_WORKSPACE:/backup" \
+            postgres:19 \
+            pg_dump --format=custom --no-owner --no-acl \
+            --file="/backup/$FILE" "$DATABASE_URL"
+
+          test -s "$FILE"
+
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/backup" \
+            postgres:19 \
+            pg_restore --list "/backup/$FILE" > /dev/null
+
+      - name: Encrypt backup
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+
+          FILE=$(find . -maxdepth 1 -name "*.dump" -print -quit)
+
+          openssl enc -aes-256-cbc -salt -pbkdf2 \
+            -in "$FILE" \
+            -out "$FILE.enc" \
+            -pass env:BACKUP_ENCRYPTION_KEY
+
+          test -s "$FILE.enc"
+          rm -f "$FILE"
+
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: finora-database-backup-${{ github.run_id }}
+          path: "*.dump.enc"
+          retention-days: 7
+          if-no-files-found: error
