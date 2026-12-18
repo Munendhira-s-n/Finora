@@ -102,12 +102,22 @@ function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
         </section>
 
         <section>
-          <h2>7. Data Retention and Deletion</h2>
+          <h2>7. Data Retention and Account Deletion</h2>
           <p>
-            Information may be retained while your account is active.
-            You can contact Finora to request account and associated
-            data deletion. Requests are subject to verification and
-            applicable legal requirements.
+            You can permanently delete your Finora account through
+            Account Settings. To confirm deletion, you must provide
+            your current password and type DELETE.
+          </p>
+          <p>
+            Once the deletion request succeeds, your account profile,
+            associated transactions and budgets are deleted from the
+            active application database. Your account access ends,
+            and you will need to register again to use Finora.
+          </p>
+          <p>
+            Copies in existing database backups may remain until those
+            backups expire or are securely removed. Information may
+            also be retained where required by applicable law.
           </p>
         </section>
 
@@ -144,7 +154,7 @@ function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             published with the application.
           </p>
           <p className="privacy-contact">
-            Finora – Personal Finance Manager
+            Finora - Personal Finance Manager
           </p>
         </section>
 
