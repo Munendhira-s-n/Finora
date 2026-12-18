@@ -24,7 +24,7 @@ import {
 } from 'lucide-react'
 
 import AuthScreen from './components/AuthScreen'
-import Sidebar from './components/Sidebar'
+import Sidebar, { type AppPage } from './components/Sidebar'
 import BudgetManager from './components/BudgetManager'
 import Analytics from './components/Analytics'
 import './App.css'
@@ -84,6 +84,7 @@ function App() {
 
   const [user, setUser] = useState<AuthUser | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
+  const [activePage, setActivePage] = useState<AppPage>('dashboard')
 
   const handleModeChange = (nextMode: AppMode) => {
     setMode(nextMode)
@@ -172,6 +173,38 @@ function App() {
   const [type, setType] = useState<TransactionType>('expense')
 
   const isKollywood = mode === 'kollywood'
+
+  const pageHeadings: Record<AppPage, { professional: string; kollywood: string; description: string }> = {
+    dashboard: {
+      professional: 'Dashboard',
+      kollywood: 'Mass Entry!',
+      description: isKollywood
+        ? 'Vanakkam thalaivaa! Innaiku kanakku eppadi?'
+        : `${user?.name ?? 'Welcome'}, here's your financial overview.`,
+    },
+    transactions: {
+      professional: 'Transactions',
+      kollywood: 'Kanakku Details!',
+      description: isKollywood
+        ? 'Vandhadhu evlo? Ponadhu evlo? Ella details-um inga!'
+        : 'Review, search and manage your income and expenses.',
+    },
+    budgets: {
+      professional: 'Monthly Budgets',
+      kollywood: 'Budget Control!',
+      description: isKollywood
+        ? 'Selavukku oru limit poduvom; budget-ah control pannuvom!'
+        : 'Set spending limits and keep your monthly expenses on track.',
+    },
+    analytics: {
+      professional: 'Analytics',
+      kollywood: 'Money Analysis!',
+      description: isKollywood
+        ? 'Ungaloda money story-ah data vechu paakalaam!'
+        : 'Understand your spending patterns and financial performance.',
+    },
+  }
+  const currentHeading = pageHeadings[activePage]
 
 
 
@@ -344,7 +377,7 @@ function App() {
 
   return (
     <div className={`app-layout ${mode}`}>
-      <Sidebar userName={user.name} />
+      <Sidebar userName={user.name} activePage={activePage} onNavigate={setActivePage} />
 
       <main className="main-content">
 
@@ -356,15 +389,8 @@ function App() {
               FINORA / YOUR MONEY SPACE
             </span>
 
-            <h1>
-              {isKollywood ? 'Mass Entry!' : 'Dashboard'}
-            </h1>
-
-            <p>
-              {isKollywood
-                ? 'Vanakkam thalaivaa! Innaiku kanakku eppadi?'
-                : `${user.name}, here's your financial overview.`}
-            </p>
+            <h1>{isKollywood ? currentHeading.kollywood : currentHeading.professional}</h1>
+            <p>{currentHeading.description}</p>
           </div>
 
           <div className="header-actions">
@@ -408,6 +434,8 @@ function App() {
           </div>
         </header>
 
+        {activePage === 'dashboard' && (
+          <>
         {/* WELCOME BANNER */}
 
         <section className="welcome-banner">
@@ -516,9 +544,12 @@ function App() {
           </div>
 
         </section>
+          </>
+        )}
 
         {/* TRANSACTION MANAGEMENT */}
 
+        {activePage === 'transactions' && (
         <section className="dashboard-card transactions-card">
           <div className="section-heading">
             <div>
@@ -831,20 +862,21 @@ function App() {
             )}
           </div>
         </section>
+        )}
 
         {/* BUDGET MANAGEMENT */}
 
-        <BudgetManager
+        {activePage === 'budgets' && <BudgetManager
           transactions={transactions}
           isKollywood={isKollywood}
-        />
+        />}
 
         {/* FINANCIAL ANALYTICS */}
 
-        <Analytics
+        {activePage === 'analytics' && <Analytics
           transactions={transactions}
           isKollywood={isKollywood}
-        />
+        />}
 
         {/* FOOTER */}
 
