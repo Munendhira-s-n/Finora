@@ -13,6 +13,10 @@ import budgetRoutes from './modules/budgets/budget.routes.js'
 import { doubleCsrfProtection } from './middleware/csrf.middleware.js'
 
 const app = express()
+
+// Trust Render's reverse proxy for accurate client IP detection.
+app.set('trust proxy', 1)
+
 const PORT = process.env.PORT || 5000
 
 app.use(cors({
