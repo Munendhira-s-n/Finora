@@ -1,7 +1,6 @@
 
 import './Sidebar.css'
 import {
-  Wallet,
   LayoutDashboard,
   ArrowLeftRight,
   PiggyBank,
@@ -23,7 +22,16 @@ function Sidebar({ userName }: SidebarProps) {
       {/* Brand */}
       <div className="sidebar-brand">
         <div className="brand-icon">
-          <Wallet size={24} />
+          <img
+            src="/pwa-192x192.png"
+            alt="Finora logo"
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              borderRadius: 'inherit',
+            }}
+          />
         </div>
         <h2>Finora</h2>
       </div>
