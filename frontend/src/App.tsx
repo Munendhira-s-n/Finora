@@ -229,6 +229,33 @@ function App() {
       ? Math.round((balance / income) * 100)
       : 0
 
+  // CURRENT-MONTH DASHBOARD SNAPSHOT
+  const currentMonthKey = `${currentDate.getFullYear()}-${String(
+    currentDate.getMonth() + 1
+  ).padStart(2, '0')}`
+
+  const currentMonthTransactions = transactions.filter((item) =>
+    item.date.startsWith(currentMonthKey)
+  )
+
+  const monthlyIncome = currentMonthTransactions
+    .filter((item) => item.type === 'income')
+    .reduce((sum, item) => sum + item.amount, 0)
+
+  const monthlyExpenses = currentMonthTransactions
+    .filter((item) => item.type === 'expense')
+    .reduce((sum, item) => sum + item.amount, 0)
+
+  const monthlyNet = monthlyIncome - monthlyExpenses
+  const monthlySavingsRate =
+    monthlyIncome > 0
+      ? Math.round((monthlyNet / monthlyIncome) * 100)
+      : 0
+
+  const recentTransactions = [...transactions]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 5)
+
   // TRANSACTION SEARCH AND FILTER
 
   const filteredTransactions = transactions
@@ -258,6 +285,13 @@ function App() {
 
   const openAddForm = () => {
     resetForm()
+    setShowForm(true)
+  }
+
+  const openAddFormWithType = (nextType: TransactionType) => {
+    resetForm()
+    setType(nextType)
+    setActivePage('transactions')
     setShowForm(true)
   }
 
@@ -581,6 +615,183 @@ function App() {
           </div>
 
         </section>
+
+        {/* RECENT TRANSACTIONS, MONTHLY SNAPSHOT AND QUICK ACTIONS */}
+        <section
+          className="dashboard-home-grid"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1.5fr) minmax(280px, 1fr)',
+            gap: '20px',
+            marginTop: '24px',
+            alignItems: 'start',
+          }}
+        >
+          <div
+            className="dashboard-card"
+            style={{ padding: '22px', minWidth: 0 }}
+          >
+            <div className="section-heading">
+              <div>
+                <h3>{isKollywood ? 'Recent Scenes!' : 'Recent Transactions'}</h3>
+                <p>
+                  {isKollywood
+                    ? 'Ungaloda latest money updates.'
+                    : 'Your latest income and expenses.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="add-transaction-btn"
+                onClick={() => setActivePage('transactions')}
+              >
+                {isKollywood ? 'Ella Kanakkum' : 'View All'}
+              </button>
+            </div>
+
+            {isLoadingTransactions ? (
+              <p className="empty-transactions">Loading recent transactions...</p>
+            ) : transactionError && transactions.length === 0 ? (
+              <div className="empty-transactions">
+                Unable to load recent transactions. Visit Transactions and retry.
+              </div>
+            ) : recentTransactions.length === 0 ? (
+              <div className="empty-transactions">
+                {isKollywood
+                  ? 'Innum kanakku aarambikkala! Oru transaction add pannunga.'
+                  : 'No transactions yet. Add your first income or expense.'}
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gap: '0' }}>
+                {recentTransactions.map((item) => (
+                  <div
+                    key={item.id}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'minmax(0, 1fr) auto',
+                      alignItems: 'center',
+                      gap: '12px',
+                      padding: '13px 0',
+                      borderBottom: '1px solid var(--border-color, #e7ebe7)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                      <div className="transaction-icon">
+                        {item.type === 'income' ? (
+                          <TrendingUp size={18} />
+                        ) : (
+                          <ShoppingBag size={18} />
+                        )}
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {item.title}
+                        </strong>
+                        <span style={{ color: 'var(--text-muted, #7b8580)', fontSize: '0.82rem' }}>
+                          {item.category} · {formatDate(item.date)}
+                        </span>
+                      </div>
+                    </div>
+                    <strong className={item.type === 'income' ? 'amount-income' : 'amount-expense'}>
+                      {item.type === 'income' ? '+' : '−'}{money(item.amount)}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div style={{ display: 'grid', gap: '20px', minWidth: 0 }}>
+            <div className="dashboard-card" style={{ padding: '22px' }}>
+              <div className="section-heading">
+                <div>
+                  <h3>{isKollywood ? 'Indha Maadha Kanakku' : 'Monthly Snapshot'}</h3>
+                  <p>{currentMonthLabel}</p>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div style={{ padding: '14px', borderRadius: '12px', background: 'var(--surface-muted, #f4f7f4)' }}>
+                  <span style={{ display: 'block', color: 'var(--text-muted, #7b8580)', fontSize: '0.82rem' }}>
+                    {isKollywood ? 'Vandhadhu' : 'Income'}
+                  </span>
+                  <strong style={{ display: 'block', marginTop: '6px', color: isKollywood ? '#2b211b' : 'var(--text-primary, #1f2924)' }}>{money(monthlyIncome)}</strong>
+                </div>
+                <div style={{ padding: '14px', borderRadius: '12px', background: 'var(--surface-muted, #f4f7f4)' }}>
+                  <span style={{ display: 'block', color: 'var(--text-muted, #7b8580)', fontSize: '0.82rem' }}>
+                    {isKollywood ? 'Ponadhu' : 'Expenses'}
+                  </span>
+                  <strong style={{ display: 'block', marginTop: '6px', color: isKollywood ? '#2b211b' : 'var(--text-primary, #1f2924)' }}>{money(monthlyExpenses)}</strong>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginTop: '16px' }}>
+                <span style={{ color: 'var(--text-muted, #7b8580)', fontSize: '0.88rem' }}>
+                  {isKollywood ? 'Indha maadha balance' : 'Net this month'}
+                </span>
+                <strong className={monthlyNet >= 0 ? 'amount-income' : 'amount-expense'}>
+                  {money(monthlyNet)}
+                </strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginTop: '10px' }}>
+                <span style={{ color: 'var(--text-muted, #7b8580)', fontSize: '0.88rem' }}>
+                  {isKollywood ? 'Savings rate' : 'Savings rate'}
+                </span>
+                <strong>{monthlySavingsRate}%</strong>
+              </div>
+            </div>
+
+            <div className="dashboard-card" style={{ padding: '22px' }}>
+              <div className="section-heading">
+                <div>
+                  <h3>{isKollywood ? 'Quick Mass Actions!' : 'Quick Actions'}</h3>
+                  <p>{isKollywood ? 'Oru click-la kanakku podunga.' : 'Manage your money faster.'}</p>
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <button
+                  type="button"
+                  className="add-transaction-btn"
+                  onClick={() => openAddFormWithType('income')}
+                >
+                  <Plus size={16} /> Add Income
+                </button>
+                <button
+                  type="button"
+                  className="add-transaction-btn"
+                  onClick={() => openAddFormWithType('expense')}
+                >
+                  <Plus size={16} /> Add Expense
+                </button>
+                <button
+                  type="button"
+                  className="add-transaction-btn"
+                  style={{ gridColumn: '1 / -1' }}
+                  onClick={() => setActivePage('budgets')}
+                >
+                  <Wallet size={16} /> {isKollywood ? 'Budget Set Pannu' : 'Set Budget'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <style>{`
+          @media (max-width: 900px) {
+            .dashboard-home-grid {
+              grid-template-columns: minmax(0, 1fr) !important;
+            }
+          }
+          @media (max-width: 520px) {
+            .dashboard-home-grid .section-heading {
+              align-items: flex-start;
+              gap: 12px;
+            }
+            .dashboard-home-grid .add-transaction-btn {
+              white-space: normal;
+            }
+          }
+        `}</style>
           </>
         )}
 
