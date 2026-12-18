@@ -711,17 +711,17 @@ function App() {
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-                <div style={{ padding: '14px', borderRadius: '12px', background: 'var(--surface-muted, #f4f7f4)' }}>
-                  <span style={{ display: 'block', color: 'var(--text-muted, #7b8580)', fontSize: '0.82rem' }}>
+                <div style={{ padding: '14px', borderRadius: '12px', background: isKollywood ? '#30231e' : 'var(--surface-muted, #f4f7f4)' }}>
+                  <span style={{ display: 'block', color: isKollywood ? '#c9bdb3' : 'var(--text-muted, #7b8580)', fontSize: '0.82rem' }}>
                     {isKollywood ? 'Vandhadhu' : 'Income'}
                   </span>
-                  <strong style={{ display: 'block', marginTop: '6px', color: isKollywood ? '#2b211b' : 'var(--text-primary, #1f2924)' }}>{money(monthlyIncome)}</strong>
+                  <strong style={{ display: 'block', marginTop: '6px', color: isKollywood ? '#fff0c9' : 'var(--text-primary, #1f2924)' }}>{money(monthlyIncome)}</strong>
                 </div>
-                <div style={{ padding: '14px', borderRadius: '12px', background: 'var(--surface-muted, #f4f7f4)' }}>
-                  <span style={{ display: 'block', color: 'var(--text-muted, #7b8580)', fontSize: '0.82rem' }}>
+                <div style={{ padding: '14px', borderRadius: '12px', background: isKollywood ? '#30231e' : 'var(--surface-muted, #f4f7f4)' }}>
+                  <span style={{ display: 'block', color: isKollywood ? '#c9bdb3' : 'var(--text-muted, #7b8580)', fontSize: '0.82rem' }}>
                     {isKollywood ? 'Ponadhu' : 'Expenses'}
                   </span>
-                  <strong style={{ display: 'block', marginTop: '6px', color: isKollywood ? '#2b211b' : 'var(--text-primary, #1f2924)' }}>{money(monthlyExpenses)}</strong>
+                  <strong style={{ display: 'block', marginTop: '6px', color: isKollywood ? '#fff0c9' : 'var(--text-primary, #1f2924)' }}>{money(monthlyExpenses)}</strong>
                 </div>
               </div>
 
