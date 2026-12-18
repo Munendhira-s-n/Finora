@@ -2265,3 +2265,49 @@ body {
     color: #e8d6b7;
   }
 }
+
+
+/* ==========================================================
+   DASHBOARD FOOTER — PRIVACY POLICY LINK
+   Keep the link subtle and consistent with both Finora themes.
+   ========================================================== */
+
+.dashboard-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.dashboard-footer .dashboard-privacy-link {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 2px 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  opacity: 0.82;
+  text-decoration: none;
+  transition: color 0.2s ease, opacity 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.dashboard-footer .dashboard-privacy-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dashboard-footer .dashboard-privacy-link:focus-visible {
+  outline: 2px solid #7eaa91;
+  outline-offset: 4px;
+  border-radius: 2px;
+  opacity: 1;
+}
+
+.kollywood .dashboard-footer .dashboard-privacy-link:focus-visible {
+  outline-color: #e5b65d;
+}
