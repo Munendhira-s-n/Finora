@@ -6,6 +6,7 @@ import jwt from 'jsonwebtoken'
 import { prisma } from '../../lib/prisma.js'
 import type { AuthRequest } from '../../middleware/auth.middleware.js'
 import { registerSchema, loginSchema } from './auth.schema.js'
+import { deleteAccountSchema } from './auth.schema.js'
 
 const COOKIE_NAME = 'finora_token'
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000
@@ -245,6 +246,72 @@ export async function getMe(req: AuthRequest, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Unable to retrieve account details.',
+    })
+  }
+}
+
+
+export async function deleteAccount(req: AuthRequest, res: Response) {
+  const parsed = deleteAccountSchema.safeParse(req.body)
+
+  if (!parsed.success) {
+    return res.status(400).json({
+      success: false,
+      message: 'Please provide your current password.',
+    })
+  }
+
+  if (!req.userId) {
+    return res.status(401).json({
+      success: false,
+      message: 'Authentication required.',
+    })
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.userId },
+      select: {
+        id: true,
+        passwordHash: true,
+      },
+    })
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'User account not found.',
+      })
+    }
+
+    const passwordMatches = await bcrypt.compare(
+      parsed.data.password,
+      user.passwordHash,
+    )
+
+    if (!passwordMatches) {
+      return res.status(401).json({
+        success: false,
+        message: 'Incorrect password. Account deletion cancelled.',
+      })
+    }
+
+    await prisma.user.delete({
+      where: { id: req.userId },
+    })
+
+    res.clearCookie(COOKIE_NAME, clearCookieOptions())
+
+    return res.status(200).json({
+      success: true,
+      message: 'Your account and associated financial data have been permanently deleted.',
+    })
+  } catch (error) {
+    console.error('Account deletion error:', error)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to delete your account. Please try again.',
     })
   }
 }

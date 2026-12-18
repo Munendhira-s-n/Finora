@@ -6,6 +6,7 @@ import {
   login,
   logout,
   getMe,
+  deleteAccount,
 } from './auth.controller.js'
 
 import { requireAuth } from '../../middleware/auth.middleware.js'
@@ -26,5 +27,6 @@ router.post('/register', register)
 router.post('/login', login)
 router.post('/logout', requireAuth, logout)
 router.get('/me', requireAuth, getMe)
+router.delete('/account', requireAuth, deleteAccount)
 
 export default router

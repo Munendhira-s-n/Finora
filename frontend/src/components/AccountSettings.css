@@ -1,0 +1,365 @@
+
+.account-settings-page {
+  min-height: 100vh;
+  padding: 36px 24px;
+  background: #f4f5ef;
+  color: #26352d;
+  font-family: inherit;
+}
+
+.account-settings-container {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.account-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: none;
+  background: transparent;
+  color: #526b5b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 0;
+  margin-bottom: 30px;
+}
+
+.account-back-button:hover {
+  color: #263f30;
+}
+
+.account-settings-header {
+  margin-bottom: 30px;
+}
+
+.account-settings-eyebrow {
+  display: block;
+  color: #718575;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.account-settings-header h1 {
+  margin: 0 0 10px;
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+.account-settings-header p {
+  margin: 0;
+  color: #78847b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.account-settings-card {
+  background: #ffffff;
+  border: 1px solid #e5e9e1;
+  border-radius: 18px;
+  padding: 26px;
+  margin-bottom: 22px;
+  box-shadow: 0 5px 20px rgba(38, 53, 45, 0.035);
+}
+
+.account-settings-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 25px;
+}
+
+.account-settings-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: #edf3ec;
+  color: #52765b;
+}
+
+.account-settings-card-heading h2 {
+  margin: 0 0 5px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.account-settings-card-heading p {
+  margin: 0;
+  color: #89938b;
+  font-size: 13px;
+}
+
+.account-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.account-info-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: #f7f8f5;
+  border: 1px solid #edf0e9;
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.account-info-grid span {
+  color: #89938b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.account-info-grid strong {
+  color: #34443a;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.danger-card {
+  border-color: #f0dede;
+}
+
+.danger-icon {
+  background: #fff0ef;
+  color: #c34d49;
+}
+
+.deletion-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+  border: 1px solid #f1d6d3;
+  border-radius: 12px;
+  background: #fff7f6;
+  color: #bd4e49;
+}
+
+.deletion-warning > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.deletion-warning strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.deletion-warning p {
+  margin: 0;
+  color: #886d6b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.delete-account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.delete-account-form label {
+  margin-top: 8px;
+  color: #46534a;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.delete-account-form input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 12px 14px;
+  border: 1px solid #dfe4dc;
+  border-radius: 10px;
+  outline: none;
+  background: #ffffff;
+  color: #29372e;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.delete-account-form input:focus {
+  border-color: #76977c;
+  box-shadow: 0 0 0 3px rgba(118, 151, 124, 0.13);
+}
+
+.delete-account-form input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.delete-account-error {
+  margin: 6px 0;
+  color: #c13e3e;
+  font-size: 13px;
+}
+
+.delete-account-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  margin-top: 14px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #c44743;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.delete-account-button:hover:not(:disabled) {
+  background: #a93633;
+}
+
+.delete-account-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Dei Kanakku! theme */
+
+.kollywood.account-settings-page {
+  background: #17120f;
+  color: #f4e9d4;
+}
+
+.kollywood .account-back-button {
+  color: #c9a76a;
+}
+
+.kollywood .account-back-button:hover {
+  color: #f0d49a;
+}
+
+.kollywood .account-settings-eyebrow {
+  color: #b99a62;
+}
+
+.kollywood .account-settings-header p {
+  color: #b5a48e;
+}
+
+.kollywood .account-settings-card {
+  background: #211a15;
+  border-color: #403025;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+.kollywood .account-settings-icon {
+  background: #382b1e;
+  color: #d8b66f;
+}
+
+.kollywood .account-settings-card-heading p {
+  color: #b5a48e;
+}
+
+.kollywood .account-info-grid > div {
+  background: #2a211a;
+  border-color: #49382a;
+}
+
+.kollywood .account-info-grid span {
+  color: #b5a48e;
+}
+
+.kollywood .account-info-grid strong {
+  color: #f1dfc1;
+}
+
+.kollywood .danger-card {
+  border-color: #633b32;
+}
+
+.kollywood .danger-icon {
+  background: #482720;
+  color: #e18a79;
+}
+
+.kollywood .deletion-warning {
+  background: #38221d;
+  border-color: #694039;
+  color: #e18a79;
+}
+
+.kollywood .deletion-warning p {
+  color: #d1aa9d;
+}
+
+.kollywood .delete-account-form label {
+  color: #e5d5bd;
+}
+
+.kollywood .delete-account-form input {
+  background: #2a211a;
+  border-color: #594533;
+  color: #f4e9d4;
+}
+
+.kollywood .delete-account-form input::placeholder {
+  color: #9e8a72;
+}
+
+.kollywood .delete-account-form input:focus {
+  border-color: #c6a15d;
+  box-shadow: 0 0 0 3px rgba(198, 161, 93, 0.14);
+}
+
+.kollywood .delete-account-button {
+  background: #a83e35;
+}
+
+.kollywood .delete-account-button:hover:not(:disabled) {
+  background: #c34b40;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+  .account-settings-page {
+    padding: 24px 16px;
+  }
+
+  .account-back-button {
+    margin-bottom: 24px;
+  }
+
+  .account-settings-card {
+    padding: 19px;
+    border-radius: 15px;
+  }
+
+  .account-info-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .account-settings-header {
+    margin-bottom: 24px;
+  }
+
+  .delete-account-button {
+    width: 100%;
+  }
+}

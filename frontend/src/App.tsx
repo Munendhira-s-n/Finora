@@ -28,6 +28,7 @@ import PrivacyPolicy from './components/PrivacyPolicy'
 import Sidebar, { type AppPage } from './components/Sidebar'
 import BudgetManager from './components/BudgetManager'
 import Analytics from './components/Analytics'
+import AccountSettings from './components/AccountSettings'
 import './App.css'
 
 type AppMode = 'professional' | 'kollywood'
@@ -87,6 +88,7 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true)
   const [activePage, setActivePage] = useState<AppPage>('dashboard')
   const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false)
+  const [showAccountSettings, setShowAccountSettings] = useState(false)
 
   const handleModeChange = (nextMode: AppMode) => {
     setMode(nextMode)
@@ -361,6 +363,18 @@ function App() {
     }
   }
 
+  const handleDeleteAccount = async (password: string) => {
+    await authApi.deleteAccount(password)
+
+    setTransactions([])
+    setTransactionError(null)
+    setShowForm(false)
+    setEditingId(null)
+    setActivePage('dashboard')
+    setShowAccountSettings(false)
+    setUser(null)
+  }
+
   if (authLoading) {
     return (
       <main className="auth-page">
@@ -371,6 +385,17 @@ function App() {
 
   if (showPrivacyPolicy) {
     return <PrivacyPolicy onBack={() => setShowPrivacyPolicy(false)} />
+  }
+
+  if (showAccountSettings && user) {
+    return (
+      <AccountSettings
+        user={user}
+        isKollywood={isKollywood}
+        onBack={() => setShowAccountSettings(false)}
+        onDeleteAccount={handleDeleteAccount}
+      />
+    )
   }
 
   if (!user) {
@@ -384,7 +409,12 @@ function App() {
 
   return (
     <div className={`app-layout ${mode}`}>
-      <Sidebar userName={user.name} activePage={activePage} onNavigate={setActivePage} />
+      <Sidebar
+        userName={user.name}
+        activePage={activePage}
+        onNavigate={setActivePage}
+        onSettings={() => setShowAccountSettings(true)}
+      />
 
       <main className="main-content">
 

@@ -1,3 +1,4 @@
+
 {
   "name": "finora-backend",
   "version": "1.0.0",
@@ -8,6 +9,11 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

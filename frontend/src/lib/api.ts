@@ -30,7 +30,6 @@ export type Budget = {
 
 let csrfToken: string | null = null
 
-
 async function getCsrfToken(): Promise<string> {
   if (csrfToken !== null) {
     return csrfToken
@@ -52,7 +51,6 @@ async function getCsrfToken(): Promise<string> {
 
   return token
 }
-
 
 async function request<T>(
   endpoint: string,
@@ -114,6 +112,17 @@ export const authApi = {
   logout: async () => {
     const result = await request<void>('/auth/logout', {
       method: 'POST',
+    })
+
+    csrfToken = null
+
+    return result
+  },
+
+  deleteAccount: async (password: string) => {
+    const result = await request<void>('/auth/account', {
+      method: 'DELETE',
+      body: JSON.stringify({ password }),
     })
 
     csrfToken = null

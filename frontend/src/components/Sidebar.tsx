@@ -1,4 +1,3 @@
-
 import './Sidebar.css'
 import {
   LayoutDashboard,
@@ -18,9 +17,15 @@ type SidebarProps = {
   userName: string
   activePage: AppPage
   onNavigate: (page: AppPage) => void
+  onSettings: () => void
 }
 
-function Sidebar({ userName, activePage, onNavigate }: SidebarProps) {
+function Sidebar({
+  userName,
+  activePage,
+  onNavigate,
+  onSettings,
+}: SidebarProps) {
   const displayName = userName.trim() || 'Finora User'
   const avatarLetter = displayName.charAt(0).toUpperCase()
 
@@ -58,7 +63,11 @@ function Sidebar({ userName, activePage, onNavigate }: SidebarProps) {
       </nav>
 
       <div className="sidebar-bottom">
-        <button type="button" className="menu-item settings-item">
+        <button
+          type="button"
+          className="menu-item settings-item"
+          onClick={onSettings}
+        >
           <Settings size={20} />
           <span>Settings</span>
         </button>
