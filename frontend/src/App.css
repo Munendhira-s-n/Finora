@@ -2140,3 +2140,128 @@ body {
     padding: 18px;
   }
 }
+/* =========================================
+   MOBILE TRANSACTION CARD LAYOUT
+========================================= */
+
+/* Desktop: show table, hide mobile cards */
+.mobile-transaction-list {
+  display: none;
+}
+
+.desktop-transaction-table {
+  display: block;
+}
+
+/* Mobile layout */
+@media (max-width: 700px) {
+  .desktop-transaction-table {
+    display: none !important;
+  }
+
+  .mobile-transaction-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .mobile-transaction-card {
+    width: 100%;
+    min-width: 0;
+    padding: 16px;
+    background: #fbfcfb;
+    border: 1px solid #e1e9e3;
+    border-radius: 13px;
+    box-shadow: 0 3px 10px rgba(24, 48, 37, 0.035);
+  }
+
+  .mobile-transaction-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .mobile-transaction-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .mobile-transaction-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .mobile-transaction-details strong {
+    color: #172b24;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-transaction-details span {
+    color: #87928b;
+    font-size: 11px;
+  }
+
+  .mobile-transaction-amount {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .mobile-transaction-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 11px;
+    border-top: 1px solid #edf0ed;
+  }
+
+  .mobile-transaction-bottom .transaction-date {
+    font-size: 11px;
+  }
+
+  .mobile-transaction-bottom .transaction-actions {
+    gap: 7px;
+  }
+
+  .mobile-transaction-bottom .transaction-actions button {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e1e9e3;
+    border-radius: 8px;
+    background: #ffffff;
+  }
+
+  /* Dei Kanakku! mobile cards */
+  .kollywood .mobile-transaction-card {
+    background: #30231e;
+    border-color: #594331;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .kollywood .mobile-transaction-details strong {
+    color: #fff2d0;
+  }
+
+  .kollywood .mobile-transaction-details span,
+  .kollywood .mobile-transaction-bottom .transaction-date {
+    color: #c4b8a4;
+  }
+
+  .kollywood .mobile-transaction-bottom {
+    border-color: #49372b;
+  }
+
+  .kollywood .mobile-transaction-bottom .transaction-actions button {
+    background: #241d1b;
+    border-color: #594331;
+    color: #e8d6b7;
+  }
+}

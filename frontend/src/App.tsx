@@ -783,9 +783,8 @@ function App() {
             </div>
           )}
 
-          {/* TRANSACTION TABLE */}
-
-          <div className="transaction-table">
+          {/* TRANSACTION TABLE - DESKTOP */}
+          <div className="transaction-table desktop-transaction-table">
             <div className="transaction-row table-header">
               <span>Transaction</span>
               <span>Category</span>
@@ -797,7 +796,9 @@ function App() {
             {isLoadingTransactions ? (
               <div className="empty-transactions">Loading transactions...</div>
             ) : transactionError && transactions.length === 0 ? (
-              <div className="empty-transactions">Unable to load transactions. Use Retry above to reconnect.</div>
+              <div className="empty-transactions">
+                Unable to load transactions. Use Retry above to reconnect.
+              </div>
             ) : filteredTransactions.length === 0 ? (
               <div className="empty-transactions">
                 {isKollywood
@@ -806,10 +807,7 @@ function App() {
               </div>
             ) : (
               filteredTransactions.map((item) => (
-                <div
-                  className="transaction-row"
-                  key={item.id}
-                >
+                <div className="transaction-row" key={item.id}>
                   <div className="transaction-name">
                     <div className="transaction-icon">
                       {item.type === 'income' ? (
@@ -818,46 +816,78 @@ function App() {
                         <ShoppingBag size={18} />
                       )}
                     </div>
-
                     <strong>{item.title}</strong>
                   </div>
 
-                  <span className="transaction-category">
-                    {item.category}
-                  </span>
+                  <span className="transaction-category">{item.category}</span>
+                  <span className="transaction-date">{formatDate(item.date)}</span>
 
-                  <span className="transaction-date">
-                    {formatDate(item.date)}
-                  </span>
-
-                  <strong
-                    className={
-                      item.type === 'income'
-                        ? 'amount-income'
-                        : 'amount-expense'
-                    }
-                  >
-                    {item.type === 'income' ? '+' : '-'}
-                    {money(item.amount)}
+                  <strong className={item.type === 'income' ? 'amount-income' : 'amount-expense'}>
+                    {item.type === 'income' ? '+' : '-'}{money(item.amount)}
                   </strong>
 
                   <div className="transaction-actions">
-                    <button
-                      title="Edit"
-                      onClick={() => editTransaction(item)}
-                    >
+                    <button type="button" title="Edit" aria-label={`Edit ${item.title}`} onClick={() => editTransaction(item)}>
                       <Pencil size={16} />
                     </button>
-
-                    <button
-                      title="Delete"
-                      onClick={() => void deleteTransaction(item.id)}
-                      disabled={deletingTransactionId === item.id}
-                    >
+                    <button type="button" title="Delete" aria-label={`Delete ${item.title}`} onClick={() => void deleteTransaction(item.id)} disabled={deletingTransactionId === item.id}>
                       <Trash2 size={16} />
                     </button>
                   </div>
                 </div>
+              ))
+            )}
+          </div>
+
+          {/* TRANSACTION CARDS - MOBILE */}
+          <div className="mobile-transaction-list">
+            {isLoadingTransactions ? (
+              <div className="empty-transactions">Loading transactions...</div>
+            ) : transactionError && transactions.length === 0 ? (
+              <div className="empty-transactions">
+                Unable to load transactions. Use Retry above to reconnect.
+              </div>
+            ) : filteredTransactions.length === 0 ? (
+              <div className="empty-transactions">
+                {isKollywood
+                  ? 'Innum endha scene-um illa pola!'
+                  : 'No transactions found.'}
+              </div>
+            ) : (
+              filteredTransactions.map((item) => (
+                <article className="mobile-transaction-card" key={item.id}>
+                  <div className="mobile-transaction-top">
+                    <div className="mobile-transaction-info">
+                      <div className="transaction-icon">
+                        {item.type === 'income' ? (
+                          <TrendingUp size={19} />
+                        ) : (
+                          <ShoppingBag size={19} />
+                        )}
+                      </div>
+                      <div className="mobile-transaction-details">
+                        <strong>{item.title}</strong>
+                        <span>{item.category}</span>
+                      </div>
+                    </div>
+
+                    <strong className={item.type === 'income' ? 'amount-income mobile-transaction-amount' : 'amount-expense mobile-transaction-amount'}>
+                      {item.type === 'income' ? '+' : '-'}{money(item.amount)}
+                    </strong>
+                  </div>
+
+                  <div className="mobile-transaction-bottom">
+                    <span className="transaction-date">{formatDate(item.date)}</span>
+                    <div className="transaction-actions">
+                      <button type="button" title="Edit" aria-label={`Edit ${item.title}`} onClick={() => editTransaction(item)}>
+                        <Pencil size={16} />
+                      </button>
+                      <button type="button" title="Delete" aria-label={`Delete ${item.title}`} onClick={() => void deleteTransaction(item.id)} disabled={deletingTransactionId === item.id}>
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
               ))
             )}
           </div>
